@@ -1,0 +1,103 @@
+name: Deploy theme to Hostinger
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'generatepress-child/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hostinger-gawoori-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_PORT: ${{ secrets.SSH_PORT }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+      SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+      SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+      THEME_PATH: ${{ secrets.THEME_PATH }}
+    steps:
+      - name: Check out the theme
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Configure SSH
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in SSH_HOST SSH_PORT SSH_USER SSH_PRIVATE_KEY SSH_KNOWN_HOSTS THEME_PATH; do
+            test -n "${!name}" || { echo "Missing secret: $name"; exit 1; }
+          done
+          [[ "$SSH_PORT" =~ ^[0-9]+$ ]]
+          [[ "$SSH_HOST" =~ ^[a-zA-Z0-9.-]+$ ]]
+          [[ "$SSH_USER" =~ ^[a-zA-Z0-9_-]+$ ]]
+          [[ "$THEME_PATH" =~ ^/home/[a-zA-Z0-9_-]+/domains/gawoori\.net/public_html/wp-content/themes/generatepress-child$ ]]
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$HOME/.ssh/id_ed25519"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/id_ed25519" "$HOME/.ssh/known_hosts"
+          ssh-keygen -y -f "$HOME/.ssh/id_ed25519" > /dev/null
+
+      - name: Verify destination and back up the live theme
+        shell: bash
+        run: |
+          set -euo pipefail
+          ssh -i "$HOME/.ssh/id_ed25519" -p "$SSH_PORT" \
+            -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=20 "$SSH_USER@$SSH_HOST" \
+            bash -s -- "$THEME_PATH" "$GITHUB_SHA" <<'REMOTE'
+          set -euo pipefail
+          theme="$1"
+          revision="$2"
+          [[ "$theme" =~ ^/home/[a-zA-Z0-9_-]+/domains/gawoori\.net/public_html/wp-content/themes/generatepress-child$ ]]
+          test "$(realpath "$theme")" = "$theme"
+          root="$(dirname "$(dirname "$(dirname "$theme")")")"
+          test -f "$root/wp-load.php"
+          test -f "$root/wp-content/themes/generatepress/functions.php"
+          test "$(wp --path="$root" option get stylesheet)" = generatepress-child
+          backup_dir="$HOME/gawoori-theme-backups"
+          mkdir -p "$backup_dir"
+          backup="$backup_dir/generatepress-child-$(date -u +%Y%m%dT%H%M%SZ)-${revision:0:12}.tar.gz"
+          tar -czf "$backup" -C "$(dirname "$theme")" generatepress-child
+          echo "Live theme backed up: $backup"
+          REMOTE
+
+      - name: Upload child theme files
+        shell: bash
+        run: |
+          set -euo pipefail
+          rsync -az --delete-delay --delay-updates \
+            -e "ssh -i $HOME/.ssh/id_ed25519 -p $SSH_PORT -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20" \
+            generatepress-child/ "$SSH_USER@$SSH_HOST:$THEME_PATH/"
+
+      - name: Clear WordPress caches
+        shell: bash
+        run: |
+          set -euo pipefail
+          ssh -i "$HOME/.ssh/id_ed25519" -p "$SSH_PORT" \
+            -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=20 "$SSH_USER@$SSH_HOST" \
+            bash -s -- "$THEME_PATH" <<'REMOTE'
+          set -euo pipefail
+          root="$(dirname "$(dirname "$(dirname "$1")")")"
+          wp --path="$root" cache flush
+          if wp --path="$root" plugin is-active litespeed-cache; then
+            wp --path="$root" litespeed-purge all
+          fi
+          REMOTE
+
+      - name: Remove runner SSH credentials
+        if: always()
+        shell: bash
+        run: rm -f "$HOME/.ssh/id_ed25519" "$HOME/.ssh/known_hosts"

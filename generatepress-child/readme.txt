@@ -59,4 +59,6 @@ https://github.com/hanbrandon/the-fox-news-wordpress-theme
 This is Gawoori's GeneratePress child theme, inspired by a newspaper-style
 layout. It does not include the commercial Fox theme.
 Uploading theme files does not replace the WordPress database or content.
-Automatic deployment to Hostinger is not configured in this repository.
+GitHub Actions deploys child-theme changes on main to Hostinger. Each deployment
+backs up the live child theme outside the web root before synchronizing files.
+See the repository README for deployment settings and rollback instructions.

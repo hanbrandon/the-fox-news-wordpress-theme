@@ -104,8 +104,23 @@ generatepress-child/
 └── readme.txt              # Installation notes included in the theme package
 ```
 
-## Deployment status
+## Automatic deployment to Hostinger
 
-This repository contains theme files only. Pushing a commit to GitHub does not update the live WordPress site. Automatic deployment to Hostinger has not been configured.
+The [deployment workflow](.github/workflows/deploy.yml) uploads `generatepress-child/` to Gawoori's active child-theme directory when theme files or the workflow change on `main`. Documentation-only commits do not trigger a deployment. You can also run **Deploy theme to Hostinger** manually from the repository's **Actions** tab.
 
-Local backup archives, installation ZIP files, preview images, and environment files are excluded from version control. Deploy only `generatepress-child/` to the matching child-theme directory on the server.
+Each deployment verifies the destination and active theme, saves a complete backup outside the web root in `~/gawoori-theme-backups/`, synchronizes the child-theme files, and flushes the WordPress object cache. LiteSpeed Cache is purged when that plugin is active. Deployments run one at a time.
+
+The workflow requires these repository secrets:
+
+| Secret | Value |
+| --- | --- |
+| `SSH_HOST` | Hostinger SSH host. |
+| `SSH_PORT` | SSH port shown in hPanel. |
+| `SSH_USER` | Hosting account username. |
+| `SSH_PRIVATE_KEY` | Dedicated deployment private key. |
+| `SSH_KNOWN_HOSTS` | Server host key verified against the fingerprint in hPanel. |
+| `THEME_PATH` | Absolute path ending in `/domains/gawoori.net/public_html/wp-content/themes/generatepress-child`. |
+
+Server files absent from the repository's child-theme directory are removed from that directory during deployment. Make persistent theme changes in this repository. To roll back, revert the relevant Git commit and push to `main`, or restore a saved theme archive on the server.
+
+Local backup archives, installation ZIP files, preview images, and environment files are excluded from version control. The deployment is limited to the child theme; it does not synchronize WordPress core, the parent theme, plugins, uploads, or the database.

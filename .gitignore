@@ -1,0 +1,9 @@
+/backups/
+/previews/
+/*.zip
+/.design-work/
+.env
+.env.*
+!.env.example
+*.pem
+*.key

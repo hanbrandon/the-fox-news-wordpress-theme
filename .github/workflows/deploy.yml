@@ -91,9 +91,12 @@ jobs:
             bash -s -- "$THEME_PATH" <<'REMOTE'
           set -euo pipefail
           root="$(dirname "$(dirname "$(dirname "$1")")")"
-          wp --path="$root" cache flush
-          if wp --path="$root" plugin is-active litespeed-cache; then
+          if wp --path="$root" plugin is-active w3-total-cache; then
+            wp --path="$root" w3-total-cache flush all
+          elif wp --path="$root" plugin is-active litespeed-cache; then
             wp --path="$root" litespeed-purge all
+          else
+            wp --path="$root" cache flush
           fi
           REMOTE
 

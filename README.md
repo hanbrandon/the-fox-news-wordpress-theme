@@ -108,7 +108,7 @@ generatepress-child/
 
 The [deployment workflow](.github/workflows/deploy.yml) uploads `generatepress-child/` to Gawoori's active child-theme directory when theme files or the workflow change on `main`. Documentation-only commits do not trigger a deployment. You can also run **Deploy theme to Hostinger** manually from the repository's **Actions** tab.
 
-Each deployment verifies the destination and active theme, saves a complete backup outside the web root in `~/gawoori-theme-backups/`, synchronizes the child-theme files, and flushes the WordPress object cache. LiteSpeed Cache is purged when that plugin is active. Deployments run one at a time.
+Each deployment verifies the destination and active theme, saves a complete backup outside the web root in `~/gawoori-theme-backups/`, and synchronizes the child-theme files. It then purges W3 Total Cache when active, or LiteSpeed Cache when active, falling back to WordPress's object-cache flush when neither plugin is active. Deployments run one at a time.
 
 The workflow requires these repository secrets:
 

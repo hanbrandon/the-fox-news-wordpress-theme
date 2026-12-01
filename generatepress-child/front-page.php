@@ -4,6 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 get_header();
 $headlines = get_posts( array( 'numberposts' => 7, 'post_status' => 'publish', 'ignore_sticky_posts' => true ) );
 $categories = gawoori_editorial_categories( 4 );
+$shown_ids = wp_list_pluck( $headlines, 'ID' );
 ?>
 <main id="primary" class="newspaper-home">
 	<?php if ( $headlines ) : ?>
@@ -14,10 +15,14 @@ $categories = gawoori_editorial_categories( 4 );
 	</section>
 	<?php else : ?><p class="newspaper-container newspaper-empty"><?php esc_html_e( '아직 게시된 글이 없습니다.', 'gawoori' ); ?></p><?php endif; ?>
 	<?php foreach ( $categories as $section_index => $category ) : ?>
+		<?php
+		$section_posts = get_posts( array( 'numberposts' => 2 === $section_index ? 1 : 4, 'category' => $category->term_id, 'post_status' => 'publish', 'post__not_in' => $shown_ids ) );
+		$shown_ids = array_merge( $shown_ids, wp_list_pluck( $section_posts, 'ID' ) );
+		if ( ! $section_posts ) { continue; }
+		?>
 		<section class="newspaper-category-section">
 			<div class="newspaper-container">
 				<header class="newspaper-section-heading"><h2><a href="<?php echo esc_url( get_category_link( $category ) ); ?>"><?php echo esc_html( $category->name ); ?></a></h2><a class="newspaper-view-all" href="<?php echo esc_url( get_category_link( $category ) ); ?>"><?php esc_html_e( 'View all »', 'gawoori' ); ?></a></header>
-				<?php $section_posts = get_posts( array( 'numberposts' => 2 === $section_index ? 1 : 4, 'category' => $category->term_id, 'post_status' => 'publish' ) ); ?>
 				<?php if ( 3 === $section_index ) : ?>
 					<div class="newspaper-carousel" role="region" aria-roledescription="<?php esc_attr_e( '슬라이드', 'gawoori' ); ?>" aria-label="<?php echo esc_attr( $category->name ); ?>">
 						<div class="newspaper-carousel-track"><?php foreach ( $section_posts as $item ) { gawoori_newspaper_card( $item, 'cover' ); } ?></div>
@@ -33,11 +38,11 @@ $categories = gawoori_editorial_categories( 4 );
 	<section class="newspaper-latest newspaper-container">
 		<header class="newspaper-section-heading"><h2><?php esc_html_e( 'Latest posts', 'gawoori' ); ?></h2></header>
 		<div class="newspaper-content-grid"><div class="newspaper-latest-list">
-			<?php $latest = new WP_Query( array( 'post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => 6, 'ignore_sticky_posts' => true, 'paged' => max( 1, get_query_var( 'paged' ), get_query_var( 'page' ) ) ) ); ?>
-			<?php while ( $latest->have_posts() ) : $latest->the_post(); gawoori_newspaper_card( get_post(), 'list' ); endwhile; ?>
+			<?php $latest = new WP_Query( array( 'post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => 6, 'ignore_sticky_posts' => true, 'post__not_in' => $shown_ids, 'paged' => max( 1, get_query_var( 'paged' ), get_query_var( 'page' ) ) ) ); ?>
+			<?php while ( $latest->have_posts() ) : $latest->the_post(); $shown_ids[] = get_the_ID(); gawoori_newspaper_card( get_post(), 'list' ); endwhile; ?>
 			<nav class="newspaper-pagination" aria-label="<?php esc_attr_e( '글 목록 페이지', 'gawoori' ); ?>"><?php echo wp_kses_post( paginate_links( array( 'total' => $latest->max_num_pages, 'current' => max( 1, get_query_var( 'paged' ), get_query_var( 'page' ) ), 'prev_text' => '←', 'next_text' => '→' ) ) ); ?></nav>
 			<?php wp_reset_postdata(); ?>
-		</div><?php gawoori_newspaper_sidebar(); ?></div>
+		</div><?php gawoori_newspaper_sidebar( $shown_ids ); ?></div>
 	</section>
 </main>
 <?php get_footer(); ?>

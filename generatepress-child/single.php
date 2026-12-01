@@ -19,6 +19,7 @@ get_header();
 				<?php wp_link_pages( array( 'before' => '<nav class="page-links">', 'after' => '</nav>' ) ); ?>
 				<?php the_tags( '<div class="newspaper-article-tags">', ' ', '</div>' ); ?>
 				<?php the_post_navigation( array( 'prev_text' => '<span>← ' . esc_html__( '이전 글', 'gawoori' ) . '</span> %title', 'next_text' => '<span>' . esc_html__( '다음 글', 'gawoori' ) . ' →</span> %title' ) ); ?>
+				<?php gawoori_related_posts( get_the_ID() ); ?>
 				<?php if ( comments_open() || get_comments_number() ) { comments_template(); } ?>
 			</div>
 			<?php gawoori_newspaper_sidebar(); ?>

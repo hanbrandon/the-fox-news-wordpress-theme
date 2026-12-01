@@ -56,8 +56,14 @@ function gawoori_newspaper_card( $item, $variant = 'grid' ) {
 	<?php
 }
 
-function gawoori_newspaper_sidebar() {
+function gawoori_newspaper_sidebar( $exclude_ids = array() ) {
 	$popular = function_exists( 'pvc_get_most_viewed_posts' ) ? pvc_get_most_viewed_posts( array( 'posts_per_page' => 3, 'period' => 'total' ) ) : get_posts( array( 'numberposts' => 3, 'orderby' => 'comment_count' ) );
+	if ( $exclude_ids ) {
+		$popular = array_values( array_filter( $popular, function ( $item ) use ( $exclude_ids ) { return ! in_array( (int) $item->ID, $exclude_ids, true ); } ) );
+		if ( count( $popular ) < 3 ) {
+			$popular = array_merge( $popular, get_posts( array( 'numberposts' => 3 - count( $popular ), 'orderby' => 'comment_count', 'post_status' => 'publish', 'post__not_in' => array_merge( $exclude_ids, wp_list_pluck( $popular, 'ID' ) ) ) ) );
+		}
+	}
 	?>
 	<aside class="newspaper-sidebar" aria-label="<?php esc_attr_e( '인기글과 카테고리', 'gawoori' ); ?>">
 		<section><h2 class="newspaper-widget-title"><?php esc_html_e( 'Most popular', 'gawoori' ); ?></h2>
@@ -67,5 +73,18 @@ function gawoori_newspaper_sidebar() {
 		<?php gawoori_render_ad_slot( 'gawoori-ad-sidebar', 'gawoori-ad--box', '300 × 250' ); ?>
 		<?php if ( is_active_sidebar( 'sidebar-1' ) ) { dynamic_sidebar( 'sidebar-1' ); } ?>
 	</aside>
+	<?php
+}
+
+function gawoori_related_posts( $post_id ) {
+	$categories = wp_get_post_categories( $post_id );
+	if ( ! $categories ) { return; }
+	$related = get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'numberposts' => 3, 'category__in' => $categories, 'post__not_in' => array( $post_id ), 'ignore_sticky_posts' => true ) );
+	if ( ! $related ) { return; }
+	?>
+	<section class="newspaper-related" aria-labelledby="newspaper-related-title">
+		<h2 id="newspaper-related-title"><?php esc_html_e( '함께 읽으면 좋은 글', 'gawoori' ); ?></h2>
+		<div class="newspaper-related-grid"><?php foreach ( $related as $item ) { gawoori_newspaper_card( $item ); } ?></div>
+	</section>
 	<?php
 }

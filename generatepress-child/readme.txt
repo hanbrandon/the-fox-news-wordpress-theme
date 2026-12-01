@@ -40,7 +40,8 @@ Newsletter services and social accounts are not connected automatically.
 ADVERTISING
 The existing widget area IDs are retained:
 - gawoori-ad-header: below the header.
-- gawoori-ad-content: article content and the homepage ad placement.
+- gawoori-ad-content: the homepage ad placement.
+- gawoori-ad-article: single-post content only (AdSense In-article units).
 - gawoori-ad-sidebar: the article and homepage sidebar.
 
 Empty areas are hidden from visitors. Administrators see placement previews.

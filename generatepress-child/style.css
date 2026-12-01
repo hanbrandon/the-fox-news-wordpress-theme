@@ -226,6 +226,9 @@ body:has(.newspaper-drawer[open]) { overflow: hidden; }
 .gawoori-ad .widget { background: transparent; padding: 0; margin: 0; max-width: 100%; }
 .gawoori-ad--header, .gawoori-ad--feed, .gawoori-ad--content { min-height: 90px; }
 .gawoori-ad--box { min-height: 250px; }
+.gawoori-ad--article { display: block; min-height: 0; margin-block: 32px; padding: 0; border: 0; clear: both; }
+.gawoori-ad--article .widget { width: 100%; }
+.gawoori-ad-label { display: block; margin-bottom: 8px; color: var(--newspaper-muted); font: 400 11px/1.4 var(--newspaper-heading); text-align: center; }
 .gawoori-ad-placeholder { color: var(--newspaper-muted); font: 400 11px/1.6 var(--newspaper-heading); letter-spacing: 2px; }
 .gawoori-ad-placeholder small { display: block; font-size: 10px; }
 .newspaper-dark { --newspaper-paper: #181818; --newspaper-ink: #eee; --newspaper-line: #777; --newspaper-soft-line: #444; --newspaper-muted: #aaa; color-scheme: dark; }

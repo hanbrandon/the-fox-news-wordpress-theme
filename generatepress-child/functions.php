@@ -37,6 +37,7 @@ function gawoori_register_ad_areas() {
 	$areas = array(
 		'gawoori-ad-header'  => __( '광고 — 헤더 아래', 'gawoori' ),
 		'gawoori-ad-content' => __( '광고 — 본문 중간', 'gawoori' ),
+		'gawoori-ad-article' => __( '광고 — 글 본문 전용', 'gawoori' ),
 		'gawoori-ad-sidebar' => __( '광고 — 글 사이드바', 'gawoori' ),
 	);
 
@@ -89,23 +90,23 @@ add_filter( 'the_content', 'gawoori_insert_content_ad', 20 );
  * @return string
  */
 function gawoori_insert_content_ad( $content ) {
-	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() || ! is_active_sidebar( 'gawoori-ad-content' ) ) {
+	if ( ! is_singular( 'post' ) || is_feed() || is_preview() || ! in_the_loop() || ! is_main_query() || ! is_active_sidebar( 'gawoori-ad-article' ) ) {
 		return $content;
 	}
 
 	ob_start();
-	echo '<aside class="gawoori-ad gawoori-ad--content" aria-label="' . esc_attr__( '광고', 'gawoori' ) . '">';
-	dynamic_sidebar( 'gawoori-ad-content' );
+	echo '<aside class="gawoori-ad gawoori-ad--content gawoori-ad--article" aria-label="' . esc_attr__( '광고', 'gawoori' ) . '">';
+	echo '<span class="gawoori-ad-label">' . esc_html__( '광고', 'gawoori' ) . '</span>';
+	dynamic_sidebar( 'gawoori-ad-article' );
 	echo '</aside>';
 	$ad = ob_get_clean();
 
 	$paragraphs = explode( '</p>', $content );
-	if ( count( $paragraphs ) < 4 ) {
+	if ( count( $paragraphs ) < 5 ) {
 		return $content . $ad;
 	}
 
-	$paragraphs[3] .= '</p>' . $ad;
-	return implode( '</p>', $paragraphs );
+	return implode( '</p>', array_slice( $paragraphs, 0, 4 ) ) . '</p>' . $ad . implode( '</p>', array_slice( $paragraphs, 4 ) );
 }
 
 add_action( 'generate_after_right_sidebar_content', 'gawoori_render_sidebar_ad', 20 );

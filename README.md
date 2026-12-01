@@ -67,7 +67,8 @@ Newsletter subscriptions require a working form or service integration supplied 
 | Widget area | Placement |
 | --- | --- |
 | `gawoori-ad-header` | Below the header. |
-| `gawoori-ad-content` | Within single-post content and in the homepage ad placement. |
+| `gawoori-ad-content` | The homepage ad placement. |
+| `gawoori-ad-article` | Within single-post content only; suitable for AdSense In-article units. |
 | `gawoori-ad-sidebar` | In the article and homepage sidebar. |
 
 Empty ad areas are hidden from visitors. Administrators can see placement placeholders. On single posts, the content ad is inserted after the fourth paragraph, or appended when the article is shorter.

@@ -68,13 +68,9 @@ function gawoori_render_header_ad() {
 	}
 	echo '</div>';
 
-	if ( is_active_sidebar( 'gawoori-ad-header' ) || current_user_can( 'manage_options' ) ) {
+	if ( is_active_sidebar( 'gawoori-ad-header' ) ) {
 		echo '<aside class="gawoori-ad gawoori-ad--header" aria-label="' . esc_attr__( '광고', 'gawoori' ) . '">';
-		if ( is_active_sidebar( 'gawoori-ad-header' ) ) {
-			dynamic_sidebar( 'gawoori-ad-header' );
-		} else {
-			echo '<span class="gawoori-ad-placeholder">ADVERTISEMENT <small>728 × 90</small></span>';
-		}
+		dynamic_sidebar( 'gawoori-ad-header' );
 		echo '</aside>';
 	}
 
@@ -164,23 +160,19 @@ function gawoori_editorial_categories( $limit = 5 ) {
 }
 
 /**
- * Render an ad widget or an administrator-only placement preview.
+ * Render a configured ad widget. Empty placements stay hidden for everyone.
  *
  * @param string $sidebar_id Widget area ID.
  * @param string $class_name Additional modifier class.
  * @param string $size_label Placement size label.
  */
 function gawoori_render_ad_slot( $sidebar_id, $class_name, $size_label ) {
-	if ( ! is_active_sidebar( $sidebar_id ) && ! current_user_can( 'manage_options' ) ) {
+	if ( ! is_active_sidebar( $sidebar_id ) ) {
 		return;
 	}
 
 	echo '<aside class="gawoori-ad ' . esc_attr( $class_name ) . '" aria-label="' . esc_attr__( '광고', 'gawoori' ) . '">';
-	if ( is_active_sidebar( $sidebar_id ) ) {
-		dynamic_sidebar( $sidebar_id );
-	} else {
-		echo '<span class="gawoori-ad-placeholder">ADVERTISEMENT <small>' . esc_html( $size_label ) . '</small></span>';
-	}
+	dynamic_sidebar( $sidebar_id );
 	echo '</aside>';
 }
 

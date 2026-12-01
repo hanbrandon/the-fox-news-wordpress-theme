@@ -222,15 +222,13 @@ body:has(.newspaper-drawer[open]) { overflow: hidden; }
 .newspaper-footer-bottom nav { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; }
 .newspaper-footer-bottom ul { list-style: none; display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; margin: 0; }
 .newspaper-back-top { position: fixed; right: 20px; bottom: 15px; z-index: 3; border: 1px solid var(--newspaper-line); background: var(--newspaper-paper); padding: 5px 10px; font: 400 10px/1.2 var(--newspaper-heading); text-align: center; }
-.gawoori-ad { display: flex; justify-content: center; align-items: center; border: 1px solid var(--newspaper-soft-line); padding: 12px; margin-top: 20px; margin-bottom: 20px; text-align: center; max-width: 100%; }
-.gawoori-ad .widget { background: transparent; padding: 0; margin: 0; max-width: 100%; }
+.gawoori-ad { display: block; padding: 0; margin-top: 20px; margin-bottom: 20px; text-align: center; max-width: 100%; }
+.gawoori-ad .widget { background: transparent; padding: 0; margin: 0; width: 100%; max-width: 100%; }
 .gawoori-ad--header, .gawoori-ad--feed, .gawoori-ad--content { min-height: 90px; }
 .gawoori-ad--box { min-height: 250px; }
 .gawoori-ad--article { display: block; min-height: 0; margin-block: 32px; padding: 0; border: 0; clear: both; }
 .gawoori-ad--article .widget { width: 100%; }
 .gawoori-ad-label { display: block; margin-bottom: 8px; color: var(--newspaper-muted); font: 400 11px/1.4 var(--newspaper-heading); text-align: center; }
-.gawoori-ad-placeholder { color: var(--newspaper-muted); font: 400 11px/1.6 var(--newspaper-heading); letter-spacing: 2px; }
-.gawoori-ad-placeholder small { display: block; font-size: 10px; }
 .newspaper-dark { --newspaper-paper: #181818; --newspaper-ink: #eee; --newspaper-line: #777; --newspaper-soft-line: #444; --newspaper-muted: #aaa; color-scheme: dark; }
 
 @media (max-width: 1100px) {

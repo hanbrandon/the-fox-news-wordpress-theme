@@ -44,7 +44,7 @@ The existing widget area IDs are retained:
 - gawoori-ad-article: single-post content only (AdSense In-article units).
 - gawoori-ad-sidebar: the article and homepage sidebar.
 
-Empty areas are hidden from visitors. Administrators see placement previews.
+Empty areas are hidden from all users, including administrators.
 The single-post content ad is inserted after the fourth paragraph, or appended
 to shorter articles.
 

@@ -71,7 +71,7 @@ Newsletter subscriptions require a working form or service integration supplied 
 | `gawoori-ad-article` | Within single-post content only; suitable for AdSense In-article units. |
 | `gawoori-ad-sidebar` | In the article and homepage sidebar. |
 
-Empty ad areas are hidden from visitors. Administrators can see placement placeholders. On single posts, the content ad is inserted after the fourth paragraph, or appended when the article is shorter.
+Empty ad areas are hidden for all users, including administrators. On single posts, the content ad is inserted after the fourth paragraph, or appended when the article is shorter.
 
 ### Images and popularity
 

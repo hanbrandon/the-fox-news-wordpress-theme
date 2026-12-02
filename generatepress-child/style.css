@@ -190,6 +190,13 @@ body:has(.newspaper-drawer[open]) { overflow: hidden; }
 .newspaper-prose td, .newspaper-prose th { border: 1px solid var(--newspaper-soft-line); padding: 10px; }
 .newspaper-prose iframe, .newspaper-prose video { max-width: 100%; }
 .newspaper-prose .alignwide, .newspaper-prose .alignfull { max-width: 100%; margin-left: 0; margin-right: 0; }
+.newspaper-toc { margin-bottom: 28px; padding: 16px 20px; border: 1px solid var(--newspaper-soft-line); font-family: var(--newspaper-heading); }
+.newspaper-toc summary { cursor: pointer; font-weight: 700; }
+.newspaper-toc ol { margin: 14px 0 0; padding-left: 24px; font-size: 16px; line-height: 1.6; }
+.newspaper-toc li + li { margin-top: 8px; }
+.newspaper-toc a { text-decoration: underline; text-underline-offset: .2em; }
+.newspaper-toc-subheading { margin-left: 20px; font-size: 14px; }
+.newspaper-toc-target { scroll-margin-top: var(--newspaper-anchor-offset, 80px); }
 .newspaper-article-tags { margin: 25px 0; font: 400 16px/1.8 var(--newspaper-heading); }
 .newspaper-article-tags a { display: inline-block; border: 1px solid var(--newspaper-soft-line); padding: 2px 8px; margin: 2px; }
 .gawoori-newspaper .post-navigation { border-block: 1px solid var(--newspaper-line); margin: 30px 0; padding: 20px 0; }

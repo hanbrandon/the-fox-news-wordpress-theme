@@ -37,6 +37,43 @@
     document.body.classList.toggle('newspaper-dark', dark);
     mode?.setAttribute('aria-pressed', String(dark));
   } catch (_) {}
+  const article = document.querySelector('.newspaper-single .newspaper-article-body');
+  const toc = article?.querySelector('.newspaper-toc');
+  const headings = [...(article?.querySelectorAll('.entry-content h2, .entry-content h3') || [])]
+    .filter((heading) => heading.textContent.trim());
+  if (toc && headings.length >= 3) {
+    const ids = new Set([...document.querySelectorAll('[id]')].map((element) => element.id));
+    const list = toc.querySelector('ol');
+    headings.forEach((heading, index) => {
+      if (!heading.id) {
+        const base = `article-section-${index + 1}`;
+        let id = base;
+        let suffix = 2;
+        while (ids.has(id)) id = `${base}-${suffix++}`;
+        heading.id = id;
+        ids.add(id);
+      }
+      heading.classList.add('newspaper-toc-target');
+      const item = document.createElement('li');
+      if (heading.tagName === 'H3') item.classList.add('newspaper-toc-subheading');
+      const link = document.createElement('a');
+      link.href = `#${encodeURIComponent(heading.id)}`;
+      link.textContent = heading.textContent.trim();
+      item.append(link);
+      list.append(item);
+    });
+    toc.hidden = false;
+    const header = document.querySelector('.newspaper-header');
+    const updateAnchorOffset = () => {
+      const height = header ? header.offsetHeight + (parseFloat(getComputedStyle(header).top) || 0) : 0;
+      article.style.setProperty('--newspaper-anchor-offset', `${Math.max(0, height) + 16}px`);
+    };
+    updateAnchorOffset();
+    window.addEventListener('resize', updateAnchorOffset, { passive: true });
+    if (header && typeof ResizeObserver !== 'undefined') new ResizeObserver(updateAnchorOffset).observe(header);
+    const target = headings.find((heading) => `#${encodeURIComponent(heading.id)}` === window.location.hash || `#${heading.id}` === window.location.hash);
+    if (target) window.addEventListener('load', () => target.scrollIntoView({ behavior: 'instant' }), { once: true });
+  }
   document.querySelectorAll('.newspaper-carousel').forEach((carousel) => {
     const track = carousel.querySelector('.newspaper-carousel-track');
     const cards = [...track.children];

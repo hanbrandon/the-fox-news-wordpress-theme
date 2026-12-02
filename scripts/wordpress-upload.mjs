@@ -89,7 +89,10 @@ async function main() {
     await saveReceipt();
   }
   const post = await request(`posts/${receipt.postId}?context=edit&_fields=id,status,title,content,featured_media,link,meta`);
-  const media = await request(`media/${receipt.mediaId}?context=edit&_fields=id,source_url,alt_text,media_details`);
+  let media = await request(`media/${receipt.mediaId}?context=edit&_fields=id,source_url,alt_text,media_details`);
+  if (media.alt_text !== metadata.image_alt) {
+    media = await request(`media/${receipt.mediaId}`, json({ alt_text: metadata.image_alt }));
+  }
   if (post.status !== 'draft' || post.title.raw !== metadata.title || post.content.raw.trim() !== content.trim() || post.featured_media !== media.id || media.alt_text !== metadata.image_alt) {
     throw new Error(`초안 검증 실패. 기록된 글 ID ${receipt.postId}를 확인하세요. 자동 재생성하지 않습니다.`);
   }

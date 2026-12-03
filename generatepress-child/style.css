@@ -14,6 +14,7 @@ Text Domain: gawoori
   --newspaper-line: #777;
   --newspaper-soft-line: #bbb;
   --newspaper-muted: #666;
+  --newspaper-code-background: #f3f3f1;
   --newspaper-heading: "Oswald", "Noto Sans KR", sans-serif;
   --newspaper-body: "Merriweather", "Noto Serif KR", serif;
 }
@@ -185,7 +186,10 @@ body:has(.newspaper-drawer[open]) { overflow: hidden; }
 .newspaper-prose a { text-decoration: underline; text-underline-offset: .2em; }
 .newspaper-prose ul, .newspaper-prose ol { margin: 0 0 1.5em 1.5em; }
 .newspaper-prose blockquote { border-left: 3px solid; padding: 0 0 0 24px; margin: 30px 0; font-style: italic; font-size: 22px; }
-.newspaper-prose pre { overflow-x: auto; background: #eee; color: #111; padding: 20px; font-size: 14px; }
+.newspaper-prose code, .newspaper-prose pre { font-family: Consolas, "Liberation Mono", Menlo, monospace; font-size: 14px; }
+.newspaper-prose :not(pre) > code { padding: .15em .35em; background: var(--newspaper-code-background); color: var(--newspaper-ink); border: 1px solid var(--newspaper-soft-line); border-radius: 3px; overflow-wrap: anywhere; }
+.newspaper-prose pre { max-width: 100%; margin: 0 0 1.5em; padding: 20px; overflow-x: auto; background: var(--newspaper-code-background); color: var(--newspaper-ink); border: 1px solid var(--newspaper-soft-line); line-height: 1.65; text-align: left; white-space: pre; word-break: normal; overflow-wrap: normal; tab-size: 4; }
+.newspaper-prose pre code { display: block; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; white-space: inherit; word-break: inherit; overflow-wrap: inherit; }
 .newspaper-prose table { display: block; overflow-x: auto; max-width: 100%; border-collapse: collapse; }
 .newspaper-prose td, .newspaper-prose th { border: 1px solid var(--newspaper-soft-line); padding: 10px; }
 .newspaper-prose iframe, .newspaper-prose video { max-width: 100%; }
@@ -243,7 +247,7 @@ body:has(.newspaper-drawer[open]) { overflow: hidden; }
 .gawoori-ad--article { display: block; min-height: 0; margin-block: 32px; padding: 0; border: 0; clear: both; }
 .gawoori-ad--article .widget { width: 100%; }
 .gawoori-ad-label { display: block; margin-bottom: 8px; color: var(--newspaper-muted); font: 400 11px/1.4 var(--newspaper-heading); text-align: center; }
-.newspaper-dark { --newspaper-paper: #181818; --newspaper-ink: #eee; --newspaper-line: #777; --newspaper-soft-line: #444; --newspaper-muted: #aaa; color-scheme: dark; }
+.newspaper-dark { --newspaper-paper: #181818; --newspaper-ink: #eee; --newspaper-line: #777; --newspaper-soft-line: #444; --newspaper-muted: #aaa; --newspaper-code-background: #242424; color-scheme: dark; }
 
 @media (max-width: 1100px) {
   .newspaper-card--spotlight { gap: 40px; }
